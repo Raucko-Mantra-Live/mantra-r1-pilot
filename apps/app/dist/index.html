@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mantra Pilot</title>
+    <style>
+        body { background: #000; color: #FE5F00; font-family: sans-serif; padding: 20px; text-align: center; }
+        .box { border: 1px solid #FE5F00; padding: 20px; border-radius: 15px; margin-top: 20px; }
+        #data-display { font-size: 14px; color: #fff; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h2>MANTRA :: PILOTO</h2>
+    <div class="box">
+        <div id="status">Esperando Hardware...</div>
+        <div id="data-display">Sin datos en memoria</div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'calendar_agenda_data';
+        let state = { logs: [], count: 0 };
+
+        // Función de Guardado Nativa (Base64)
+        async function saveData() {
+            if (window.creationStorage) {
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+                await window.creationStorage.plain.setItem(STORAGE_KEY, encoded);
+                document.getElementById('status').innerText = "MEMORIA SINCRONIZADA";
+            }
+        }
+
+        // Función de Carga Nativa
+        async function loadData() {
+            if (window.creationStorage) {
+                const stored = await window.creationStorage.plain.getItem(STORAGE_KEY);
+                if (stored) {
+                    state = JSON.parse(decodeURIComponent(escape(atob(stored))));
+                    document.getElementById('data-display').innerText = "Último: " + state.logs[state.logs.length - 1];
+                }
+            }
+        }
+
+        // Eventos de Botones Marvin
+        window.addEventListener('sideClick', () => {
+            state.count++;
+            state.logs.push("Marcador " + state.count + " a las " + new Date().toLocaleTimeString());
+            document.getElementById('status').innerText = "REGISTRANDO...";
+            saveData();
+            document.getElementById('data-display').innerText = "Entradas: " + state.count;
+        });
+
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>
